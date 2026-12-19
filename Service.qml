@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.Commons
 import "GuardModel.js" as GuardModel
 
 // OLED Guard.
@@ -143,20 +144,19 @@ Item {
         }
 
         function onRawEvent(event) {
-            // Cheap filter: only the events that can flip fullscreen state are
-            // worth a refresh, and this fires on every Hyprland event.
+            // Cheap filter: only events that can flip fullscreen or monitor
+            // topology need a refresh; skip activewindow/openwindow focus churn.
             var name = ""
             try {
                 name = String(event.name || "")
             } catch (e) {
                 return
             }
-            if (name === "fullscreen" || name === "activewindow" || name === "closewindow"
-                    || name === "openwindow" || name === "workspace"
-                    || name === "focusedmon" || name === "monitoradded"
-                    || name === "monitorremoved") {
+            var monitorEvent = (name === "focusedmon" || name === "monitoradded" || name === "monitorremoved")
+            if (name === "fullscreen" || name === "closewindow" || name === "workspace" || monitorEvent) {
                 Hyprland.refreshWorkspaces()
-                Hyprland.refreshMonitors()
+                if (monitorEvent)
+                    Hyprland.refreshMonitors()
                 // refreshWorkspaces is an async round trip, so bumping here
                 // only covers the pre-refresh read; the settle timer below
                 // catches the state the refresh actually returned.
@@ -219,7 +219,7 @@ Item {
     }
 
     // -------------------------------------------------------------------- IPC
-    IpcHandler {
+    ShellIpc {
         target: "oledguard"
 
         function status(): string {
