@@ -10,8 +10,8 @@ import qs.Ui
 // deliberate, contained bet: a dropdown built by hand would look foreign next
 // to every other panel, and the alternative -- making people hand-edit
 // shell.json to change protection level -- is a worse interface than no
-// interface. The service and the overlay stay dependency-free, so if a future
-// omarchy moves this module the indicator is what breaks, never the guarding.
+// interface. The overlay stays dependency-free, while Service.qml only uses
+// qs.Commons for ShellIpc so omarchy-shell IPC stays on the fast path.
 Panel {
     id: root
     moduleName: "oled.guard"
@@ -161,7 +161,7 @@ Panel {
             applySettings({ baseOpacity: preset.baseOpacity, idleOpacity: preset.idleOpacity })
     }
 
-    IpcHandler {
+    ShellIpc {
         target: root.ipcTarget
 
         function open(): void { root.open() }
