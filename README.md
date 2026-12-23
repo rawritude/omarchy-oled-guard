@@ -359,7 +359,7 @@ running in your shell to stay true.
 
 ## Requirements
 
-Omarchy 4.x (Quickshell-based shell). No external dependencies.
+Omarchy 4.5 or later (Quickshell-based shell). No external dependencies.
 
 ## Licence
 

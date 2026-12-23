@@ -152,8 +152,12 @@ Item {
             } catch (e) {
                 return
             }
-            var monitorEvent = (name === "focusedmon" || name === "monitoradded" || name === "monitorremoved")
-            if (name === "fullscreen" || name === "closewindow" || name === "workspace" || monitorEvent) {
+            // Either workspace event can change what an unfocused monitor shows,
+            // and Quickshell credits it to the focused one or to none.
+            var monitorEvent = (name === "workspace" || name === "moveworkspace"
+                    || name === "focusedmon" || name === "monitoradded"
+                    || name === "monitorremoved")
+            if (name === "fullscreen" || name === "closewindow" || monitorEvent) {
                 Hyprland.refreshWorkspaces()
                 if (monitorEvent)
                     Hyprland.refreshMonitors()
